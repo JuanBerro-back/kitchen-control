@@ -77,14 +77,14 @@ export const PIZZA_FLAVOR_LIST: PizzaFlavor[] = [
 
 export const BURGER_RECIPES = {
   Normal: {
-    panBrioche:         80,
-    carne:              135,
-    mozzarellaLonchas:  1,
-    cheddarLonchas:     1,
+    panBrioche:          80,
+    carne:               135,
+    mozzarellaLonchas:   1,
+    cheddarLonchas:      1,
     cebollaCaramelizada: 25,
-    tocineta:           50,
-    salsaBBQ:           15,
-    salsaTocineta:      20,
+    tocineta:            50,
+    salsaBBQ:            15,
+    salsaTocineta:       20,
   },
   Mini: {
     panBrioche:    50,
@@ -119,24 +119,52 @@ export interface InventoryTotals {
   papas: number;
 }
 
+export interface StockIngredientDef {
+  label: string;
+  unit: string;
+  getTotal: (t: InventoryTotals) => number;
+}
+
+export const STOCK_INGREDIENT_DEFS: StockIngredientDef[] = [
+  { label: "Masa",                    unit: "g",       getTotal: (t) => t.masa },
+  { label: "Salsa",                   unit: "g",       getTotal: (t) => t.salsa },
+  { label: "Queso (Pizza)",           unit: "g",       getTotal: (t) => t.quesoPizza },
+  { label: "Pollo",                   unit: "g",       getTotal: (t) => t.toppings["Pollo"] ?? 0 },
+  { label: "Champiñones",             unit: "g",       getTotal: (t) => t.toppings["Champiñones"] ?? 0 },
+  { label: "Piña",                    unit: "g",       getTotal: (t) => t.toppings["Piña"] ?? 0 },
+  { label: "Jamón",                   unit: "g",       getTotal: (t) => t.toppings["Jamón"] ?? 0 },
+  { label: "Tocineta (Pizza)",        unit: "g",       getTotal: (t) => t.toppings["Tocineta"] ?? 0 },
+  { label: "Cabano",                  unit: "g",       getTotal: (t) => t.toppings["Cabano"] ?? 0 },
+  { label: "Chorizo",                 unit: "g",       getTotal: (t) => t.toppings["Chorizo"] ?? 0 },
+  { label: "Queso Parmesano",         unit: "g",       getTotal: (t) => t.toppings["Queso Parmesano"] ?? 0 },
+  { label: "Queso Holandés",          unit: "g",       getTotal: (t) => t.toppings["Queso Holandés"] ?? 0 },
+  { label: "Maíz",                    unit: "g",       getTotal: (t) => t.toppings["Maíz"] ?? 0 },
+  { label: "Maduro",                  unit: "g",       getTotal: (t) => t.toppings["Maduro"] ?? 0 },
+  { label: "Carne Molida",            unit: "g",       getTotal: (t) => t.toppings["Carne Molida"] ?? 0 },
+  { label: "Jalapeño",                unit: "g",       getTotal: (t) => t.toppings["Jalapeño"] ?? 0 },
+  { label: "Nachos",                  unit: "g",       getTotal: (t) => t.toppings["Nachos"] ?? 0 },
+  { label: "Pan Brioche",             unit: "g",       getTotal: (t) => t.panBrioche },
+  { label: "Carne (Hamburguesa)",     unit: "g",       getTotal: (t) => t.carneHamburguesa },
+  { label: "Mozzarella (Normal)",     unit: "lonchas", getTotal: (t) => t.mozzarellaLonchas },
+  { label: "Cheddar (Normal)",        unit: "lonchas", getTotal: (t) => t.cheddarLonchas },
+  { label: "Mozzarella (Mini)",       unit: "g",       getTotal: (t) => t.mozzarellaG },
+  { label: "Cheddar (Mini)",          unit: "g",       getTotal: (t) => t.cheddarG },
+  { label: "Cebolla caramelizada",    unit: "g",       getTotal: (t) => t.cebollaCaramelizada },
+  { label: "Cebolla (Mini)",          unit: "g",       getTotal: (t) => t.cebolaHamburguesa },
+  { label: "Tocineta (Hamburguesa)",  unit: "g",       getTotal: (t) => t.tocineta },
+  { label: "Salsa BBQ",               unit: "g",       getTotal: (t) => t.salsaBBQ },
+  { label: "Salsa Tocineta",          unit: "g",       getTotal: (t) => t.salsaTocineta },
+  { label: "Papas",                   unit: "g",       getTotal: (t) => t.papas },
+];
+
 export function calculateTotals(items: OrderItem[]): InventoryTotals {
   const totals: InventoryTotals = {
-    masa: 0,
-    salsa: 0,
-    quesoPizza: 0,
-    toppings: {},
-    panBrioche: 0,
-    carneHamburguesa: 0,
-    mozzarellaLonchas: 0,
-    cheddarLonchas: 0,
-    mozzarellaG: 0,
-    cheddarG: 0,
-    cebollaCaramelizada: 0,
-    cebolaHamburguesa: 0,
-    tocineta: 0,
-    salsaBBQ: 0,
-    salsaTocineta: 0,
-    papas: 0,
+    masa: 0, salsa: 0, quesoPizza: 0, toppings: {},
+    panBrioche: 0, carneHamburguesa: 0,
+    mozzarellaLonchas: 0, cheddarLonchas: 0,
+    mozzarellaG: 0, cheddarG: 0,
+    cebollaCaramelizada: 0, cebolaHamburguesa: 0,
+    tocineta: 0, salsaBBQ: 0, salsaTocineta: 0, papas: 0,
   };
 
   for (const item of items) {
@@ -147,32 +175,30 @@ export function calculateTotals(items: OrderItem[]): InventoryTotals {
       totals.masa       += base.masa  * item.quantity;
       totals.salsa      += base.salsa * item.quantity;
       totals.quesoPizza += base.queso * item.quantity;
-      const flavorToppings = PIZZA_FLAVORS[item.flavor];
-      for (const [name, weights] of Object.entries(flavorToppings)) {
-        const grams = weights[item.size] * item.quantity;
-        totals.toppings[name] = (totals.toppings[name] ?? 0) + grams;
+      for (const [name, weights] of Object.entries(PIZZA_FLAVORS[item.flavor])) {
+        totals.toppings[name] = (totals.toppings[name] ?? 0) + weights[item.size] * item.quantity;
       }
     } else if (item.type === "Hamburguesa") {
       if (item.burgerType === "Normal") {
         const r = BURGER_RECIPES.Normal;
-        totals.panBrioche           += r.panBrioche          * item.quantity;
-        totals.carneHamburguesa     += r.carne               * item.quantity;
-        totals.mozzarellaLonchas    += r.mozzarellaLonchas   * item.quantity;
-        totals.cheddarLonchas       += r.cheddarLonchas      * item.quantity;
-        totals.cebollaCaramelizada  += r.cebollaCaramelizada * item.quantity;
-        totals.tocineta             += r.tocineta            * item.quantity;
-        totals.salsaBBQ             += r.salsaBBQ            * item.quantity;
-        totals.salsaTocineta        += r.salsaTocineta       * item.quantity;
+        totals.panBrioche          += r.panBrioche          * item.quantity;
+        totals.carneHamburguesa    += r.carne               * item.quantity;
+        totals.mozzarellaLonchas   += r.mozzarellaLonchas   * item.quantity;
+        totals.cheddarLonchas      += r.cheddarLonchas      * item.quantity;
+        totals.cebollaCaramelizada += r.cebollaCaramelizada * item.quantity;
+        totals.tocineta            += r.tocineta            * item.quantity;
+        totals.salsaBBQ            += r.salsaBBQ            * item.quantity;
+        totals.salsaTocineta       += r.salsaTocineta       * item.quantity;
       } else {
         const r = BURGER_RECIPES.Mini;
-        totals.panBrioche           += r.panBrioche    * item.quantity;
-        totals.carneHamburguesa     += r.carne         * item.quantity;
-        totals.mozzarellaG          += r.mozzarellaG   * item.quantity;
-        totals.cheddarG             += r.cheddarG      * item.quantity;
-        totals.cebolaHamburguesa    += r.cebolla       * item.quantity;
-        totals.tocineta             += r.tocineta      * item.quantity;
-        totals.salsaBBQ             += r.salsaBBQ      * item.quantity;
-        totals.salsaTocineta        += r.salsaTocineta * item.quantity;
+        totals.panBrioche        += r.panBrioche    * item.quantity;
+        totals.carneHamburguesa  += r.carne         * item.quantity;
+        totals.mozzarellaG       += r.mozzarellaG   * item.quantity;
+        totals.cheddarG          += r.cheddarG      * item.quantity;
+        totals.cebolaHamburguesa += r.cebolla       * item.quantity;
+        totals.tocineta          += r.tocineta      * item.quantity;
+        totals.salsaBBQ          += r.salsaBBQ      * item.quantity;
+        totals.salsaTocineta     += r.salsaTocineta * item.quantity;
       }
     }
   }

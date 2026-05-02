@@ -2,21 +2,24 @@ openapi: 3.1.0
 info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
-  version: 0.1.0
-  description: API specification
+  version: 0.2.0
+  description: Kitchen Control API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: reports
+    description: Report history operations
+  - name: stock
+    description: Stock management operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +27,216 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /reports:
+    get:
+      operationId: listReports
+      tags: [reports]
+      summary: List all saved reports
+      responses:
+        "200":
+          description: List of reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReportSummary"
+    post:
+      operationId: saveReport
+      tags: [reports]
+      summary: Save a new report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveReportBody"
+      responses:
+        "201":
+          description: Report saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+
+  /reports/{id}:
+    get:
+      operationId: getReport
+      tags: [reports]
+      summary: Get a single report with full details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Report detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteReport
+      tags: [reports]
+      summary: Delete a report
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /stock:
+    get:
+      operationId: getStock
+      tags: [stock]
+      summary: Get current stock levels
+      responses:
+        "200":
+          description: Stock entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StockEntry"
+    put:
+      operationId: updateStock
+      tags: [stock]
+      summary: Replace all stock entries
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: "#/components/schemas/StockEntryInput"
+      responses:
+        "200":
+          description: Updated stock
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StockEntry"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    OrderItemJson:
+      type: object
+      required: [type, quantity, id]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        quantity:
+          type: number
+        size:
+          type: string
+        flavor:
+          type: string
+        burgerType:
+          type: string
+
+    TotalsJson:
+      type: object
+      required: [masa, salsa, quesoPizza, toppings, panBrioche, carneHamburguesa, mozzarellaLonchas, cheddarLonchas, mozzarellaG, cheddarG, cebollaCaramelizada, cebolaHamburguesa, tocineta, salsaBBQ, salsaTocineta, papas]
+      properties:
+        masa:              { type: number }
+        salsa:             { type: number }
+        quesoPizza:        { type: number }
+        toppings:
+          type: object
+          additionalProperties:
+            type: number
+        panBrioche:          { type: number }
+        carneHamburguesa:    { type: number }
+        mozzarellaLonchas:   { type: number }
+        cheddarLonchas:      { type: number }
+        mozzarellaG:         { type: number }
+        cheddarG:            { type: number }
+        cebollaCaramelizada: { type: number }
+        cebolaHamburguesa:   { type: number }
+        tocineta:            { type: number }
+        salsaBBQ:            { type: number }
+        salsaTocineta:       { type: number }
+        papas:               { type: number }
+
+    SaveReportBody:
+      type: object
+      required: [items, totals]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItemJson"
+        totals:
+          $ref: "#/components/schemas/TotalsJson"
+
+    ReportSummary:
+      type: object
+      required: [id, createdAt, totalUnits]
+      properties:
+        id:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        totalUnits:
+          type: number
+
+    Report:
+      type: object
+      required: [id, createdAt, items, totals]
+      properties:
+        id:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItemJson"
+        totals:
+          $ref: "#/components/schemas/TotalsJson"
+
+    StockEntry:
+      type: object
+      required: [ingredient, amountG, unit]
+      properties:
+        ingredient:
+          type: string
+        amountG:
+          type: number
+        unit:
+          type: string
+
+    StockEntryInput:
+      type: object
+      required: [ingredient, amountG, unit]
+      properties:
+        ingredient:
+          type: string
+        amountG:
+          type: number
+        unit:
+          type: string
