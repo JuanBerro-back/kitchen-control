@@ -1,0 +1,67 @@
+Para crear esta aplicación en Replit (utilizando Replit Agent o su IA), necesitas un prompt técnico que defina claramente la lógica de negocio, especialmente el manejo de las "mitades" en las pizzas X6 y las recetas de las hamburguesas.
+
+Aquí tienes un prompt optimizado y detallado para que la IA entienda todas las reglas de tu negocio:
+
+Prompt para Replit Agent
+Título del Proyecto: Sistema de Control de Inventario y Escandallo para Pizzería/Hamburguesería
+
+Descripción del Software:
+Necesito desarrollar una aplicación web para gestionar el gasto de insumos basado en las ventas diarias. El sistema debe permitir ingresar la cantidad de productos vendidos y calcular automáticamente cuánto se debe descontar del inventario basándose en recetas precisas.
+
+Funcionalidades principales:
+
+Módulo de Ventas (Entrada de datos):
+
+Una interfaz donde pueda seleccionar el tipo de producto (Pizza o Hamburguesa) y el sabor.
+
+Pizzas: Categorías X6, X4 y Oso.
+
+Lógica Especial X6: Las pizzas X6 se deben poder ingresar en unidades de "media pizza" (0.5). Si vendo una pizza y media, el sistema debe calcular el 1.5 de los ingredientes totales de una X6.
+
+Hamburguesas: Normal (135g carne) y Mini (50g carne).
+
+Adiciones: Opción para agregar "Porción de Papas" (135g por unidad).
+
+Base de Datos de Recetas (Backend):
+
+Pizzas (Masa, Salsa, Queso + Toppings):
+
+X6: Masa 240g, Salsa 122g, Queso 148g. (Ejemplo Bob Esponja: Piña 130g, Jamón 80g).
+
+X4: Masa 140g, Salsa 80g, Queso 100g. (Ejemplo Bob Esponja: Piña 80g, Jamón 40g).
+
+Oso: Masa 80g, Salsa 35g, Queso 40g. (Ejemplo Bob Esponja: Piña 30g, Jamón 10g).
+
+Hamburguesas:
+
+Normal: Pan 80g, Carne 135g, Tocineta 50g, Quesos (2 lonchas), Cebolla 25g.
+
+Mini: Pan 50g, Carne 50g, Tocineta 16g, Quesos (2/3 loncha), Cebolla 8g.
+
+(Debes incluir todos los sabores: Mario Bross, Tom y Jerry, Mickey Mouse, Simpson, Scooby Doo).
+
+Cálculo de Inventario (Salida):
+
+Una pestaña de "Resumen de Gasto" que sume el total de cada ingrediente utilizado en todas las ventas del día.
+
+Ejemplo: Si vendo 1.5 Pizza X6 Bob Esponja + 1 Pizza Oso Bob Esponja, el sistema debe mostrar:
+
+Total Masa: (240 * 1.5) + (80 * 1) = 440g.
+
+Total Piña: (130 * 1.5) + (30 * 1) = 225g.
+
+...y así con cada ingrediente (Salsa, Queso, Jamón, etc.).
+
+Interfaz de Usuario:
+
+Diseño limpio y profesional (puedes usar Streamlit o una App de React).
+
+Pestaña 1: Registro de Ventas.
+
+Pestaña 2: Reporte de Inventario (Lista de ingredientes totales a descontar).
+
+Requerimientos técnicos:
+
+Usa Python con Streamlit para la interfaz rápida o Node.js.
+
+Asegúrate de que los cálculos permitan decimales (para las mitades de la X6).
