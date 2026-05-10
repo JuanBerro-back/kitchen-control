@@ -26,10 +26,11 @@ function fmt(n: number) {
 function ItemLabel(item: OrderItem): string {
   if (item.type === "Papas") return `Porción de Papas × ${item.quantity}`;
   if (item.type === "Hamburguesa") return `Hamburguesa ${item.burgerType} × ${item.quantity}`;
-  return `Pizza ${item.size} ${item.flavor} × ${item.quantity}`;
+  const sizeLabel = item.size === "Promo4" ? "Promo 4P" : `Pizza ${item.size}`;
+  return `${sizeLabel} ${item.flavor} × ${item.quantity}`;
 }
 
-function PizzaTab({ size }: { size: "X6" | "X4" | "Oso" }) {
+function PizzaTab({ size }: { size: "X6" | "X4" | "Oso" | "Promo4" }) {
   const { addItem } = useInventoryState();
   const [flavor, setFlavor] = useState<PizzaFlavor>("Mario Bros");
   const [qty, setQty] = useState("1");
@@ -68,7 +69,7 @@ function PizzaTab({ size }: { size: "X6" | "X4" | "Oso" }) {
           <Input type="number" min={isX6 ? "0.5" : "1"} step={isX6 ? "0.5" : "1"} value={qty} onChange={(e) => setQty(e.target.value)} />
         </div>
         <Button onClick={handleAdd} className="w-full font-semibold">
-          <Plus className="w-4 h-4 mr-2" /> Agregar Pizza {size}
+          <Plus className="w-4 h-4 mr-2" /> Agregar {size === "Promo4" ? "Pizza Promo 4P" : `Pizza ${size}`}
         </Button>
       </div>
     </div>
@@ -217,19 +218,57 @@ export default function MainPage() {
           <Card className="border-border shadow-sm">
             <CardContent className="pt-4 pb-5 px-4">
               <Tabs defaultValue="x6">
-                <TabsList className="grid grid-cols-6 mb-5 h-auto gap-1 bg-muted p-1 rounded-md">
-                  {([["x6","Pizza X6"],["x4","Pizza X4"],["oso","Pizza Oso"],["hnorm","H. Normal"],["hmini","H. Mini"],["papas","Adiciones"]] as [string, string][]).map(([val, label]) => (
-                    <TabsTrigger key={val} value={val} className="text-xs font-semibold py-1.5 px-1 data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-sm rounded-sm">
+                <TabsList className="grid grid-cols-7 mb-5 h-auto gap-1 bg-muted p-1 rounded-md">
+                  {([
+                    ["x6",    "Pizza X6"],
+                    ["x4",    "Pizza X4"],
+                    ["oso",   "Pizza Oso"],
+                    ["p4",    "Promo 4P"],
+                    ["hnorm", "H. Normal"],
+                    ["hmini", "H. Mini"],
+                    ["papas", "Adiciones"],
+                  ] as [string, string][]).map(([val, label]) => (
+                    <TabsTrigger
+                      key={val}
+                      value={val}
+                      className="text-xs font-semibold py-1.5 px-1 data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-sm rounded-sm"
+                    >
                       {label}
                     </TabsTrigger>
                   ))}
                 </TabsList>
-                <TabsContent value="x6"><div className="mb-3"><h3 className="font-bold text-base text-primary">Pizza X6</h3><p className="text-xs text-muted-foreground">Acepta mitades (0.5, 1.5, 2.5…)</p></div><PizzaTab size="X6" /></TabsContent>
-                <TabsContent value="x4"><div className="mb-3"><h3 className="font-bold text-base text-primary">Pizza X4</h3><p className="text-xs text-muted-foreground">Unidades enteras</p></div><PizzaTab size="X4" /></TabsContent>
-                <TabsContent value="oso"><div className="mb-3"><h3 className="font-bold text-base text-primary">Pizza Oso</h3><p className="text-xs text-muted-foreground">Unidades enteras</p></div><PizzaTab size="Oso" /></TabsContent>
-                <TabsContent value="hnorm"><div className="mb-3"><h3 className="font-bold text-base text-primary">Hamburguesa Normal</h3><p className="text-xs text-muted-foreground">135g de carne</p></div><BurgerTab burgerType="Normal" /></TabsContent>
-                <TabsContent value="hmini"><div className="mb-3"><h3 className="font-bold text-base text-primary">Mini Hamburguesa</h3><p className="text-xs text-muted-foreground">Combo X3 — 50g de carne</p></div><BurgerTab burgerType="Mini" /></TabsContent>
-                <TabsContent value="papas"><div className="mb-3"><h3 className="font-bold text-base text-primary">Adiciones</h3><p className="text-xs text-muted-foreground">Porción de Papas</p></div><FriesTab /></TabsContent>
+
+                <TabsContent value="x6">
+                  <div className="mb-3"><h3 className="font-bold text-base text-primary">Pizza X6</h3><p className="text-xs text-muted-foreground">Acepta mitades (0.5, 1.5, 2.5…)</p></div>
+                  <PizzaTab size="X6" />
+                </TabsContent>
+                <TabsContent value="x4">
+                  <div className="mb-3"><h3 className="font-bold text-base text-primary">Pizza X4</h3><p className="text-xs text-muted-foreground">Unidades enteras</p></div>
+                  <PizzaTab size="X4" />
+                </TabsContent>
+                <TabsContent value="oso">
+                  <div className="mb-3"><h3 className="font-bold text-base text-primary">Pizza Oso</h3><p className="text-xs text-muted-foreground">Unidades enteras</p></div>
+                  <PizzaTab size="Oso" />
+                </TabsContent>
+                <TabsContent value="p4">
+                  <div className="mb-3">
+                    <h3 className="font-bold text-base text-primary">Pizza Promoción 4 Porciones</h3>
+                    <p className="text-xs text-muted-foreground">Base: 100g masa · 70g salsa · 80g queso</p>
+                  </div>
+                  <PizzaTab size="Promo4" />
+                </TabsContent>
+                <TabsContent value="hnorm">
+                  <div className="mb-3"><h3 className="font-bold text-base text-primary">Hamburguesa Normal</h3><p className="text-xs text-muted-foreground">135g de carne</p></div>
+                  <BurgerTab burgerType="Normal" />
+                </TabsContent>
+                <TabsContent value="hmini">
+                  <div className="mb-3"><h3 className="font-bold text-base text-primary">Mini Hamburguesa</h3><p className="text-xs text-muted-foreground">Combo X3 — 50g de carne</p></div>
+                  <BurgerTab burgerType="Mini" />
+                </TabsContent>
+                <TabsContent value="papas">
+                  <div className="mb-3"><h3 className="font-bold text-base text-primary">Adiciones</h3><p className="text-xs text-muted-foreground">Porción de Papas</p></div>
+                  <FriesTab />
+                </TabsContent>
               </Tabs>
             </CardContent>
           </Card>

@@ -1,4 +1,4 @@
-export type PizzaSize = "X6" | "X4" | "Oso";
+export type PizzaSize = "X6" | "X4" | "Oso" | "Promo4";
 export type PizzaFlavor =
   | "Mario Bros"
   | "Bob Esponja"
@@ -29,40 +29,41 @@ export interface FriesItem {
 export type OrderItem = (PizzaItem | BurgerItem | FriesItem) & { id: string };
 
 export const PIZZA_BASE: Record<PizzaSize, { masa: number; salsa: number; queso: number }> = {
-  X6:  { masa: 240, salsa: 122, queso: 148 },
-  X4:  { masa: 140, salsa: 80,  queso: 100 },
-  Oso: { masa: 80,  salsa: 35,  queso: 40  },
+  X6:     { masa: 240, salsa: 122, queso: 148 },
+  X4:     { masa: 140, salsa: 80,  queso: 100 },
+  Oso:    { masa: 80,  salsa: 35,  queso: 40  },
+  Promo4: { masa: 100, salsa: 70,  queso: 80  },
 };
 
 export const PIZZA_FLAVORS: Record<PizzaFlavor, Record<string, Record<PizzaSize, number>>> = {
   "Mario Bros": {
-    "Pollo":       { X6: 120, X4: 70, Oso: 28 },
-    "Champiñones": { X6: 60,  X4: 35, Oso: 15 },
+    "Pollo":       { X6: 120, X4: 70, Oso: 28, Promo4: 60 },
+    "Champiñones": { X6: 60,  X4: 35, Oso: 15, Promo4: 15 },
   },
   "Bob Esponja": {
-    "Piña":  { X6: 130, X4: 80, Oso: 30 },
-    "Jamón": { X6: 80,  X4: 40, Oso: 10 },
+    "Piña":  { X6: 130, X4: 80, Oso: 30, Promo4: 60 },
+    "Jamón": { X6: 80,  X4: 40, Oso: 10, Promo4: 20 },
   },
   "Tom y Jerry": {
-    "Tocineta": { X6: 80, X4: 50, Oso: 20 },
-    "Jamón":    { X6: 80, X4: 40, Oso: 10 },
-    "Cabano":   { X6: 60, X4: 35, Oso: 15 },
-    "Chorizo":  { X6: 60, X4: 35, Oso: 15 },
+    "Tocineta": { X6: 80, X4: 50, Oso: 20, Promo4: 20 },
+    "Jamón":    { X6: 80, X4: 40, Oso: 10, Promo4: 15 },
+    "Cabano":   { X6: 60, X4: 35, Oso: 15, Promo4: 20 },
+    "Chorizo":  { X6: 60, X4: 35, Oso: 15, Promo4: 20 },
   },
   "Mickey Mouse": {
-    "Queso Parmesano": { X6: 80, X4: 50, Oso: 20 },
-    "Queso Holandés":  { X6: 80, X4: 50, Oso: 20 },
+    "Queso Parmesano": { X6: 80, X4: 50, Oso: 20, Promo4: 10 },
+    "Queso Holandés":  { X6: 80, X4: 50, Oso: 20, Promo4: 20 },
   },
   "Los Simpson": {
-    "Maíz":    { X6: 50, X4: 30, Oso: 12 },
-    "Maduro":  { X6: 80, X4: 50, Oso: 20 },
-    "Chorizo": { X6: 60, X4: 35, Oso: 15 },
+    "Maíz":    { X6: 50, X4: 30, Oso: 12, Promo4: 30 },
+    "Maduro":  { X6: 80, X4: 50, Oso: 20, Promo4: 50 },
+    "Chorizo": { X6: 60, X4: 35, Oso: 15, Promo4: 30 },
   },
   "Scooby Doo": {
-    "Carne Molida": { X6: 120, X4: 70, Oso: 28 },
-    "Chorizo":      { X6: 60,  X4: 35, Oso: 15 },
-    "Jalapeño":     { X6: 30,  X4: 18, Oso: 8  },
-    "Nachos":       { X6: 50,  X4: 30, Oso: 12 },
+    "Carne Molida": { X6: 120, X4: 70, Oso: 28, Promo4: 50 },
+    "Chorizo":      { X6: 60,  X4: 35, Oso: 15, Promo4: 40 },
+    "Jalapeño":     { X6: 30,  X4: 18, Oso: 8,  Promo4: 10 },
+    "Nachos":       { X6: 50,  X4: 30, Oso: 12, Promo4: 15 },
   },
 };
 
