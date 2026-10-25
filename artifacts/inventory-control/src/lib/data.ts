@@ -6,6 +6,21 @@ export type PizzaFlavor =
   | "Mickey Mouse"
   | "Los Simpson"
   | "Scooby Doo";
+export type PizzaTopping =
+  | "Pollo"
+  | "Champiñones"
+  | "Piña"
+  | "Jamón"
+  | "Tocineta"
+  | "Cabano"
+  | "Chorizo"
+  | "Queso Parmesano"
+  | "Queso Holandés"
+  | "Maíz"
+  | "Maduro"
+  | "Carne Molida"
+  | "Jalapeño"
+  | "Nachos";
 export type BurgerType = "Normal" | "Mini";
 
 export interface PizzaItem {
@@ -28,42 +43,52 @@ export interface FriesItem {
 
 export type OrderItem = (PizzaItem | BurgerItem | FriesItem) & { id: string };
 
-export const PIZZA_BASE: Record<PizzaSize, { masa: number; salsa: number; queso: number }> = {
-  X6:     { masa: 240, salsa: 122, queso: 148 },
-  X4:     { masa: 140, salsa: 80,  queso: 100 },
-  Oso:    { masa: 80,  salsa: 35,  queso: 40  },
-  Promo4: { masa: 100, salsa: 70,  queso: 80  },
+export const PIZZA_BASE: Record<PizzaSize, { masa: number; salsa: number }> = {
+  X6:     { masa: 240, salsa: 122 },
+  X4:     { masa: 140, salsa: 80  },
+  Oso:    { masa: 80,  salsa: 35  },
+  Promo4: { masa: 100, salsa: 70  },
 };
 
-export const PIZZA_FLAVORS: Record<PizzaFlavor, Record<string, Record<PizzaSize, number>>> = {
+export const PIZZA_CHEESE_BY_FLAVOR: Record<PizzaFlavor, Record<PizzaSize, number>> = {
+  "Mario Bros":  { X6: 160, X4: 120, Oso: 40, Promo4: 80 },
+  "Bob Esponja": { X6: 160, X4: 120, Oso: 40, Promo4: 80 },
+  "Tom y Jerry": { X6: 160, X4: 120, Oso: 40, Promo4: 80 },
+  // Mickey Mouse is not included in the standardization table; keep its prior cheese amounts.
+  "Mickey Mouse":{ X6: 148, X4: 100, Oso: 40, Promo4: 80 },
+  "Los Simpson": { X6: 160, X4: 120, Oso: 40, Promo4: 80 },
+  "Scooby Doo":  { X6: 0,   X4: 0,   Oso: 0,  Promo4: 0  },
+};
+
+export const PIZZA_FLAVORS: Record<
+  PizzaFlavor,
+  Partial<Record<PizzaTopping, Record<PizzaSize, number>>>
+> = {
   "Mario Bros": {
-    "Pollo":       { X6: 120, X4: 70, Oso: 28, Promo4: 60 },
-    "Champiñones": { X6: 60,  X4: 35, Oso: 15, Promo4: 15 },
+    "Pollo":       { X6: 120, X4: 80, Oso: 40, Promo4: 60 },
+    "Champiñones": { X6: 80,  X4: 60, Oso: 20, Promo4: 40 },
   },
   "Bob Esponja": {
-    "Piña":  { X6: 130, X4: 80, Oso: 30, Promo4: 60 },
-    "Jamón": { X6: 80,  X4: 40, Oso: 10, Promo4: 20 },
+    "Piña":  { X6: 120, X4: 80, Oso: 40, Promo4: 60 },
+    "Jamón": { X6: 80,  X4: 60, Oso: 20, Promo4: 40 },
   },
   "Tom y Jerry": {
-    "Tocineta": { X6: 80, X4: 50, Oso: 20, Promo4: 20 },
-    "Jamón":    { X6: 80, X4: 40, Oso: 10, Promo4: 15 },
-    "Cabano":   { X6: 60, X4: 35, Oso: 15, Promo4: 20 },
-    "Chorizo":  { X6: 60, X4: 35, Oso: 15, Promo4: 20 },
+    "Tocineta": { X6: 60, X4: 40, Oso: 20, Promo4: 30 },
+    "Jamón":    { X6: 60, X4: 40, Oso: 20, Promo4: 30 },
+    "Cabano":   { X6: 50, X4: 35, Oso: 15, Promo4: 25 },
+    "Chorizo":  { X6: 60, X4: 40, Oso: 20, Promo4: 30 },
   },
   "Mickey Mouse": {
     "Queso Parmesano": { X6: 80, X4: 50, Oso: 20, Promo4: 10 },
     "Queso Holandés":  { X6: 80, X4: 50, Oso: 20, Promo4: 20 },
   },
   "Los Simpson": {
-    "Maíz":    { X6: 50, X4: 30, Oso: 12, Promo4: 30 },
-    "Maduro":  { X6: 80, X4: 50, Oso: 20, Promo4: 50 },
-    "Chorizo": { X6: 60, X4: 35, Oso: 15, Promo4: 30 },
+    "Maíz":    { X6: 50, X4: 40, Oso: 20, Promo4: 30 },
+    "Maduro":  { X6: 100, X4: 80, Oso: 40, Promo4: 50 },
+    "Chorizo": { X6: 100, X4: 60, Oso: 30, Promo4: 40 },
   },
   "Scooby Doo": {
-    "Carne Molida": { X6: 120, X4: 70, Oso: 28, Promo4: 50 },
-    "Chorizo":      { X6: 60,  X4: 35, Oso: 15, Promo4: 40 },
-    "Jalapeño":     { X6: 30,  X4: 18, Oso: 8,  Promo4: 10 },
-    "Nachos":       { X6: 50,  X4: 30, Oso: 12, Promo4: 15 },
+    "Jalapeño": { X6: 40, X4: 30, Oso: 10, Promo4: 20 },
   },
 };
 
@@ -175,7 +200,7 @@ export function calculateTotals(items: OrderItem[]): InventoryTotals {
       const base = PIZZA_BASE[item.size];
       totals.masa       += base.masa  * item.quantity;
       totals.salsa      += base.salsa * item.quantity;
-      totals.quesoPizza += base.queso * item.quantity;
+      totals.quesoPizza += PIZZA_CHEESE_BY_FLAVOR[item.flavor][item.size] * item.quantity;
       for (const [name, weights] of Object.entries(PIZZA_FLAVORS[item.flavor])) {
         totals.toppings[name] = (totals.toppings[name] ?? 0) + weights[item.size] * item.quantity;
       }

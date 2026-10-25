@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Trash2, FileSpreadsheet, FileText, FileCode, ChevronDown, ChevronRight, History } from "lucide-react";
-import { useListReports, useDeleteReport, useGetReport } from "@workspace/api-client-react";
+import { useListReports, useDeleteReport, useGetReport, getGetReportQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,14 +16,14 @@ function formatDate(iso: string) {
 }
 
 function ReportDetail({ id }: { id: number }) {
-  const { data, isLoading } = useGetReport(id, { query: { enabled: true } });
+  const { data, isLoading } = useGetReport(id, { query: { enabled: true, queryKey: getGetReportQueryKey(id) } });
 
   if (isLoading) return <div className="px-4 py-3 text-sm text-muted-foreground">Cargando…</div>;
   if (!data) return null;
 
   const totals = data.totals as unknown as InventoryTotals;
   const rows = STOCK_INGREDIENT_DEFS.filter((d) => d.getTotal(totals) > 0);
-  const date = formatDate(typeof data.createdAt === "string" ? data.createdAt : data.createdAt.toISOString());
+  const date = formatDate(data.createdAt);
   const filename = `reporte-${id}-${date.replace(/[\/:, ]/g, "-")}`;
 
   return (
@@ -114,7 +114,7 @@ export default function HistoryPage() {
                   <span className="col-span-1 text-muted-foreground">
                     {expanded === r.id ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
                   </span>
-                  <span className="col-span-5 text-sm font-medium">{formatDate(typeof r.createdAt === "string" ? r.createdAt : r.createdAt.toISOString())}</span>
+                  <span className="col-span-5 text-sm font-medium">{formatDate(r.createdAt)}</span>
                   <span className="col-span-3 text-center font-mono font-bold text-primary">{fmt(r.totalUnits)}</span>
                   <span className="col-span-3 flex justify-end">
                     <Button

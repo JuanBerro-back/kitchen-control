@@ -14,6 +14,7 @@ import {
   PizzaFlavor,
   PIZZA_FLAVOR_LIST,
   PIZZA_BASE,
+  PIZZA_CHEESE_BY_FLAVOR,
   OrderItem,
   calculateTotals,
   STOCK_INGREDIENT_DEFS,
@@ -47,7 +48,11 @@ function PizzaTab({ size }: { size: "X6" | "X4" | "Oso" | "Promo4" }) {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-3 gap-3 text-sm text-center">
-        {([["Masa", base.masa + "g"], ["Salsa", base.salsa + "g"], ["Queso", base.queso + "g"]] as [string, string][]).map(([label, val]) => (
+        {([
+          ["Masa", base.masa + "g"],
+          ["Salsa", base.salsa + "g"],
+          ["Queso", PIZZA_CHEESE_BY_FLAVOR[flavor][size] + "g"],
+        ] as [string, string][]).map(([label, val]) => (
           <div key={label} className="bg-muted/50 rounded-md p-2">
             <div className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">{label}</div>
             <div className="font-bold text-base mt-0.5">{val}</div>

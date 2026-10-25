@@ -1,9 +1,12 @@
 import React, { createContext, useContext, useState, ReactNode } from "react";
 import { OrderItem } from "@/lib/data";
 
+type WithoutId<T> = T extends { id: string } ? Omit<T, "id"> : never;
+type NewOrderItem = WithoutId<OrderItem>;
+
 interface InventoryStateContextType {
   items: OrderItem[];
-  addItem: (item: Omit<OrderItem, "id">) => void;
+  addItem: (item: NewOrderItem) => void;
   removeItem: (id: string) => void;
   clearAll: () => void;
 }
@@ -13,7 +16,7 @@ const InventoryStateContext = createContext<InventoryStateContextType | undefine
 export function InventoryStateProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<OrderItem[]>([]);
 
-  const addItem = (item: Omit<OrderItem, "id">) => {
+  const addItem = (item: NewOrderItem) => {
     const newItem = { ...item, id: crypto.randomUUID() } as OrderItem;
     setItems((prev) => [...prev, newItem]);
   };
