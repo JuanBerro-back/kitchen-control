@@ -59,7 +59,10 @@ router.get("/reports/:id", async (req, res) => {
       .select()
       .from(reportsTable)
       .where(eq(reportsTable.id, id));
-    if (!row) return res.status(404).json({ error: "Not found" });
+    if (!row) {
+      res.status(404).json({ error: "Not found" });
+      return;
+    }
     res.json({
       id: row.id,
       createdAt: row.createdAt,

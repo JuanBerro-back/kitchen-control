@@ -30,7 +30,10 @@ router.put("/stock", async (req, res) => {
   try {
     const entries = z.array(StockEntryInputSchema).parse(req.body);
     await db.delete(stockTable);
-    if (entries.length === 0) return res.json([]);
+    if (entries.length === 0) {
+      res.json([]);
+      return;
+    }
     const rows = await db
       .insert(stockTable)
       .values(entries.map((e) => ({ ingredient: e.ingredient, amountG: String(e.amountG), unit: e.unit })))
