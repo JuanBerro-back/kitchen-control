@@ -119,7 +119,36 @@ Parámetros opcionales: `-PgBin`, `-PgData`, `-PgPort`, `-ApiPort`, `-WebPort`.
 | `pnpm db:studio` | Abre Drizzle Studio |
 | `pnpm format` | Formatea con Prettier |
 
+## Despliegue online (sin instalar nada)
+
+La app corre en **un solo servicio**: `artifacts/api-server` sirve la API en `/api`
+y además el frontend compilado. Solo hace falta una base PostgreSQL gestionada.
+
+### Render + Neon (plan gratuito)
+
+1. **Base de datos** — crea un proyecto en [neon.tech](https://neon.tech) y copia
+   la cadena de conexión (`postgresql://usuario:clave@ep-xxx.neon.tech/neondb?sslmode=require`).
+2. **Servicio** — en [render.com](https://render.com) elige
+   **New → Blueprint**, conecta este repositorio y aplica `render.yaml`.
+3. Pega la cadena de Neon como variable `DATABASE_URL` y despliega.
+
+El blueprint ya define el build (`pnpm install && pnpm build && pnpm db:push`) y el
+arranque (`node artifacts/api-server/dist/index.mjs`), con health check en
+`/api/healthz`.
+
+> En el plan gratuito de Render el servicio se suspende tras 15 min sin tráfico;
+> la primera visita posterior tarda ~30-60 s en despertar. Neon suspende la base
+> por inactividad y despierta sola.
+
+### Docker
+
+```bash
+docker build -t kitchen-control .
+docker run -p 8080:8080 -e DATABASE_URL="postgresql://..." kitchen-control
+```
+
 ## Integración continua
+
 
 El workflow de GitHub Actions está en `ci/github-workflow.yml` como plantilla,
 porque subir archivos a `.github/workflows/` requiere el scope `workflow` del
