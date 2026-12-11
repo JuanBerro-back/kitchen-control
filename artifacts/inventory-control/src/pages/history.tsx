@@ -29,13 +29,13 @@ function ReportDetail({ id }: { id: number }) {
   return (
     <div className="border-t border-border bg-muted/20 px-4 py-4 space-y-4">
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" variant="outline" onClick={() => exportToExcel(date, totals, filename)}>
+        <Button size="sm" variant="outline" onClick={() => void exportToExcel(date, totals, filename)}>
           <FileSpreadsheet className="w-3.5 h-3.5 mr-1.5" /> Excel
         </Button>
-        <Button size="sm" variant="outline" onClick={() => exportToPDF(date, totals, filename)}>
+        <Button size="sm" variant="outline" onClick={() => void exportToPDF(date, totals, filename)}>
           <FileText className="w-3.5 h-3.5 mr-1.5" /> PDF
         </Button>
-        <Button size="sm" variant="outline" onClick={() => exportToXML(date, totals, filename)}>
+        <Button size="sm" variant="outline" onClick={() => void exportToXML(date, totals, filename)}>
           <FileCode className="w-3.5 h-3.5 mr-1.5" /> XML
         </Button>
       </div>

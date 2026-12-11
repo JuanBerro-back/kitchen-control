@@ -19,6 +19,18 @@ let _baseUrl: string | null = null;
 let _authTokenGetter: AuthTokenGetter | null = null;
 
 /**
+ * Optional transport override. When set, every request goes through this
+ * function instead of the global `fetch`. Used by the offline/Android build to
+ * serve the API from on-device storage.
+ */
+export type FetchImpl = (url: string, init: RequestInit) => Promise<Response>;
+let _fetchImpl: FetchImpl | null = null;
+
+export function setFetchImpl(impl: FetchImpl | null): void {
+  _fetchImpl = impl;
+}
+
+/**
  * Set a base URL that is prepended to every relative request URL
  * (i.e. paths that start with `/`).
  *
@@ -360,7 +372,9 @@ export async function customFetch<T = unknown>(
 
   const requestInfo = { method, url: resolveUrl(input) };
 
-  const response = await fetch(input, { ...init, method, headers });
+  const response = _fetchImpl
+    ? await _fetchImpl(resolveUrl(input), { ...init, method, headers })
+    : await fetch(input, { ...init, method, headers });
 
   if (!response.ok) {
     const errorData = await parseErrorBody(response, method);

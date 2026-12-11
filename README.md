@@ -119,6 +119,36 @@ Parámetros opcionales: `-PgBin`, `-PgData`, `-PgPort`, `-ApiPort`, `-WebPort`.
 | `pnpm db:studio` | Abre Drizzle Studio |
 | `pnpm format` | Formatea con Prettier |
 
+## App Android (offline)
+
+`android/` contiene un contenedor nativo (WebView) que empaqueta el frontend y
+reemplaza la API por un **backend local sobre `localStorage`**: la app funciona
+sin servidor y sin internet, y guarda ventas, historial y stock en el propio
+teléfono.
+
+```powershell
+# 1. compilar el frontend en modo local
+$env:VITE_LOCAL_MODE="true"; pnpm --filter @workspace/inventory-control run build
+
+# 2. compilar y firmar la APK
+$env:ANDROID_HOME="C:\ruta\android-sdk"
+$env:JAVA_HOME="C:\ruta\jdk-17"
+.\android\build-apk.ps1
+# -> android\build\ControlInventario.apk
+```
+
+Requiere JDK 17+ y, en el SDK de Android, `build-tools;34.0.0` y
+`platforms;android-34` (`sdkmanager`). No usa Gradle.
+
+Detalles:
+
+- Las exportaciones Excel/PDF/XML se guardan en `Descargas/ControlInventario/`
+  del teléfono mediante un puente JS→Java.
+- Los datos son **por dispositivo**: si se borran los datos de la app o se
+  desinstala, se pierden. No hay sincronización entre teléfonos.
+- Para la versión con datos compartidos entre varios equipos, usa el despliegue
+  web de la sección anterior (sin `VITE_LOCAL_MODE`).
+
 ## Despliegue online (sin instalar nada)
 
 La app corre en **un solo servicio**: `artifacts/api-server` sirve la API en `/api`

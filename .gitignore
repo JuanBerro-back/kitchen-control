@@ -50,3 +50,9 @@ coverage
 # OS
 .DS_Store
 Thumbs.db
+
+# Android
+android/build/
+android/app/assets/
+android/debug.keystore
+*.apk
