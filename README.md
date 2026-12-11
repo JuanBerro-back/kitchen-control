@@ -5,10 +5,7 @@ Registra las ventas del día, calcula el consumo de ingredientes a partir de las
 recetas, guarda el historial de reportes en PostgreSQL y permite exportarlos a
 Excel, PDF y XML.
 
-![CI](https://github.com/USUARIO/kitchen-control/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-
-> Reemplaza `USUARIO` en el badge cuando publiques el repo.
 
 ## Funcionalidades
 
@@ -121,6 +118,21 @@ Parámetros opcionales: `-PgBin`, `-PgData`, `-PgPort`, `-ApiPort`, `-WebPort`.
 | `pnpm db:push` | Aplica el esquema Drizzle a la base |
 | `pnpm db:studio` | Abre Drizzle Studio |
 | `pnpm format` | Formatea con Prettier |
+
+## Integración continua
+
+El workflow de GitHub Actions está en `ci/github-workflow.yml` como plantilla,
+porque subir archivos a `.github/workflows/` requiere el scope `workflow` del
+token. Para activarlo:
+
+```bash
+mkdir -p .github/workflows
+cp ci/github-workflow.yml .github/workflows/ci.yml
+git add .github/workflows/ci.yml && git commit -m "ci: enable workflow" && git push
+```
+
+O créalo directamente desde la web de GitHub (*Add file → Create new file* →
+`.github/workflows/ci.yml`) pegando el contenido de la plantilla.
 
 ## API
 
